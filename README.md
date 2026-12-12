@@ -1,0 +1,62 @@
+# Clock
+
+The SplashOS clock, written in Rust with GTK 4 and libadwaita. It has the
+four views of GNOME Clocks; the code is new.
+
+- **World**: the time in other cities, with how far they are ahead or behind.
+  Cities come from the system's time zone database.
+- **Alarms**: once or on weekdays, with a name; snooze is ten minutes.
+- **Stopwatch** with laps.
+- **Timer**: several at once, each with pause and restart.
+
+An alarm or timer takes over the window and rings (through `pw-play`) until
+you answer it, five minutes at most. **Alarms only ring while Clock runs**:
+closing the window keeps it in the background as long as something is set,
+but it does not start by itself after logging in, and it does not wake a
+sleeping computer. Alarms that went by in the meantime are reported when
+Clock opens again.
+
+| File | What |
+|------|------|
+| `src/model.rs` | what is stored, when an alarm rings next, city search |
+| `src/sound.rs` | the alarm sound (synthesized) |
+| `src/{world,alarms,stopwatch,timers}.rs` | the four views |
+| `src/gui.rs` | the window and the ringing page |
+
+Data: `~/.local/share/splash-clock/clocks.json`.
+
+## Building
+
+```sh
+cargo build --release
+```
+
+Needs GTK 4.12+ and libadwaita 1.5+. On SplashOS that libadwaita is
+[SplashAdwaita](https://github.com/MVDW-SplashOS/SplashAdwaita), a drop-in
+replacement: the app gets the SplashOS look from it without any code of its
+own. To see that look on another distribution, build against SplashShell's
+`.devdeps` (see its README).
+
+`packaging/` is the SplashBuilder recipe. `.github/workflows/package.yml`
+publishes the source tarball with the vendored crates as
+`v<version>`. For `configuration/upstream-sources.yml`:
+
+```yaml
+splash_clock:
+  url: "https://github.com/MVDW-SplashOS/SplashClock/releases/download/v{VERSION}/splash_clock-{VERSION}.tar.xz"
+  subdir: true
+```
+
+## Tests
+
+```sh
+cargo test --lib
+env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -a cargo test --test gui
+```
+
+The GUI test opens the real window; without unsetting `WAYLAND_DISPLAY` it
+would open on your own desktop. `SPLASH_SHOTS=<dir>` saves pictures of it.
+
+## License
+
+GPL-3.0-or-later.

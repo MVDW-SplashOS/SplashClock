@@ -1,0 +1,12 @@
+.numeric, .clock-face, .ring-time, .row-time { font-feature-settings: "tnum"; }
+.clock-face { font-size: 54pt; font-weight: 300; }
+.clock-face .tenths { font-size: 34pt; }
+.clock-date { font-size: 13pt; opacity: 0.7; }
+.ring-time { font-size: 60pt; font-weight: 300; }
+.ring-icon { color: var(--accent-color); }
+.row-time { font-size: 18pt; font-weight: 500; }
+.off .row-time, .off .title { opacity: 0.5; }
+.timer-left { font-size: 26pt; font-weight: 300; font-feature-settings: "tnum"; }
+.timer-ring { color: var(--accent-color); }
+.day { min-width: 34px; min-height: 34px; padding: 0; }
+spinbutton.time-spin { font-size: 26pt; font-weight: 300; font-feature-settings: "tnum"; }

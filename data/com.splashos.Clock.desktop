@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Comment=World clocks, alarms, a stopwatch and a timer
+Exec=splash-clock
+Icon=com.splashos.Clock
+Terminal=false
+Categories=GTK;Utility;Clock;
+Keywords=time;timer;alarm;world clock;stopwatch;time zone;
+StartupNotify=true

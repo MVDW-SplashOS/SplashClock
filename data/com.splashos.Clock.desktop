@@ -8,3 +8,6 @@ Terminal=false
 Categories=GTK;Utility;Clock;
 Keywords=time;timer;alarm;world clock;stopwatch;time zone;
 StartupNotify=true
+# SplashShell shows the time in the icon
+X-SplashOS-LiveIcon=clock
+X-SplashOS-LiveIconFace=com.splashos.Clock-face

@@ -1,0 +1,13 @@
+[Unit]
+Description=Alarms of the SplashOS Clock
+# not for the login screen
+ConditionUser=!@system
+
+[Service]
+ExecStart=/usr/bin/splash-clock --alarms
+Restart=on-failure
+RestartSec=10
+Slice=background.slice
+
+[Install]
+WantedBy=default.target

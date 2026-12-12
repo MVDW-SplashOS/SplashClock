@@ -20,7 +20,7 @@ impl Alarms {
     pub fn new(data: Rc<Data>) -> Rc<Alarms> {
         let list = boxed_list();
         list.set_valign(gtk::Align::Start);
-        let empty = adw::StatusPage::builder().icon_name("alarm-symbolic").title("No Alarms").description("Alarms ring while Clock is running: it stays in the background when you close it.").build();
+        let empty = adw::StatusPage::builder().icon_name("alarm-symbolic").title("No Alarms").description("They ring also when Clock is closed, but do not wake a sleeping computer.").build();
         let button = gtk::Button::builder().label("Add Alarm").halign(gtk::Align::Center).action_name("win.new").build();
         button.add_css_class("pill");
         button.add_css_class("suggested-action");
@@ -46,7 +46,7 @@ impl Alarms {
     /// set for their next day (or off) without ringing.
     pub fn take_missed(self: &Rc<Self>, unix: i64) -> Vec<String> {
         // a ring of up to five minutes ago still rings
-        let late = |a: &Alarm| a.next.is_some_and(|n| n < unix - 300);
+        let late = |a: &Alarm| a.next.is_some_and(|n| n < unix - crate::wait::LATE);
         if !self.data.store.borrow().alarms.iter().any(late) {
             return Vec::new();
         }

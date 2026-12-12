@@ -5,6 +5,7 @@ pub mod sound;
 pub mod stopwatch;
 pub mod timers;
 pub mod ui;
+pub mod wait;
 pub mod world;
 
 pub const APP_ID: &str = "com.splashos.Clock";

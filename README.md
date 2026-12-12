@@ -10,17 +10,19 @@ four views of GNOME Clocks; the code is new.
 - **Timer**: several at once, each with pause and restart.
 
 An alarm or timer takes over the window and rings (through `pw-play`) until
-you answer it, five minutes at most. **Alarms only ring while Clock runs**:
-closing the window keeps it in the background as long as something is set,
-but it does not start by itself after logging in, and it does not wake a
-sleeping computer. Alarms that went by in the meantime are reported when
-Clock opens again.
+you answer it, five minutes at most. The notification has
+the same buttons. Alarms also ring when Clock is not open: a small service of
+your session (`splash-clock --alarms`) starts it then. Timers keep Clock in
+the background when you close the window, and end when you log out. Nothing
+wakes a sleeping computer; alarms that went by in the meantime are reported
+when Clock opens again.
 
 | File | What |
 |------|------|
 | `src/model.rs` | what is stored, when an alarm rings next, city search |
 | `src/sound.rs` | the alarm sound (synthesized) |
 | `src/{world,alarms,stopwatch,timers}.rs` | the four views |
+| `src/wait.rs` | the alarm service |
 | `src/gui.rs` | the window and the ringing page |
 
 Data: `~/.local/share/splash-clock/clocks.json`.

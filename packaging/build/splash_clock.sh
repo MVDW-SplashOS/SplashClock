@@ -9,5 +9,10 @@ install -v -D -m644 data/com.splashos.Clock.desktop /usr/share/applications/com.
 install -v -D -m644 data/com.splashos.Clock.svg /usr/share/icons/hicolor/scalable/apps/com.splashos.Clock.svg
 install -v -D -m644 data/com.splashos.Clock-face.svg /usr/share/icons/hicolor/scalable/apps/com.splashos.Clock-face.svg
 
+# the service that rings when Clock is not running, for every user
+install -v -D -m644 data/splash-clock-alarms.service /usr/lib/systemd/user/splash-clock-alarms.service
+install -v -d /usr/lib/systemd/user/default.target.wants
+ln -svf ../splash-clock-alarms.service /usr/lib/systemd/user/default.target.wants/
+
 # an older cache would hide the icon
 gtk4-update-icon-cache -qtf /usr/share/icons/hicolor

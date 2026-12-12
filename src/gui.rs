@@ -184,6 +184,15 @@ impl Window {
             Window { window, stack, worlds, alarms, stopwatch, timers, ring_stop, ring_snooze, pages, ring_title, ring_detail, ringing: RefCell::default(), toasts: toasts.clone(), ticking: Cell::new(true) }
         });
 
+        // the buttons of the notification
+        for (name, snooze) in [("ring-stop", false), ("ring-snooze", true)] {
+            let weak = Rc::downgrade(&w);
+            ui::action(app, app, "app", name, &[], move || {
+                if let Some(w) = weak.upgrade() {
+                    w.answer(snooze);
+                }
+            });
+        }
         for (button, snooze) in [(&w.ring_stop, false), (&w.ring_snooze, true)] {
             let weak = Rc::downgrade(&w);
             button.connect_clicked(move |_| {
@@ -251,6 +260,10 @@ impl Window {
             let n = gio::Notification::new(title);
             n.set_body(Some(detail));
             n.set_priority(gio::NotificationPriority::Urgent);
+            if alarm.is_some() {
+                n.add_button("Snooze", "app.ring-snooze");
+            }
+            n.add_button("Stop", "app.ring-stop");
             app.send_notification(Some("ring"), &n);
         }
         // one at a time; the next waits its turn

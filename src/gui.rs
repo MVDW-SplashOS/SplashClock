@@ -110,7 +110,7 @@ impl Window {
             stack.add_titled_with_icon(&worlds.page, Some("world"), "World", "find-location-symbolic");
             stack.add_titled_with_icon(&alarms.page, Some("alarms"), "Alarms", "alarm-symbolic");
             stack.add_titled_with_icon(&stopwatch.page, Some("stopwatch"), "Stopwatch", "preferences-system-time-symbolic");
-            stack.add_titled_with_icon(&timers.page, Some("timer"), "Timer", "appointment-soon-symbolic");
+            stack.add_titled_with_icon(&timers.page, Some("timer"), "Timer", "document-open-recent-symbolic");
 
             let add = ui::icon_button("list-add-symbolic", "Add");
             add.set_action_name(Some("win.new"));

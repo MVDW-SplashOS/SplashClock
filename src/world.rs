@@ -26,12 +26,13 @@ impl Worlds {
         let date = gtk::Label::builder().margin_bottom(24).build();
         date.add_css_class("clock-date");
         let list = boxed_list();
-        let placeholder = adw::ActionRow::builder().title("Add a city to see its time here").build();
-        placeholder.add_css_class("dim-label");
-        list.set_placeholder(Some(&placeholder));
+        let hint = gtk::Label::builder().label("Add a city to see its time here").css_classes(["dim-label"]).build();
+        // an empty list would still draw its edge
+        list.bind_property("visible", &hint, "visible").invert_boolean().sync_create().build();
         let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
         column.append(&face);
         column.append(&date);
+        column.append(&hint);
         column.append(&list);
         let w = Rc::new(Worlds { page: page(&column), list, face, date, data, rows: RefCell::default(), shown: Cell::new(0) });
         w.rebuild();
@@ -78,6 +79,7 @@ impl Worlds {
             self.list.append(&row);
             rows.push((zone, row, time));
         }
+        self.list.set_visible(!rows.is_empty());
         self.rows.replace(rows);
         self.update(&now());
     }

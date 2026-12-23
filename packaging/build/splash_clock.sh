@@ -9,6 +9,11 @@ install -v -D -m644 data/com.splashos.Clock.desktop /usr/share/applications/com.
 install -v -D -m644 data/com.splashos.Clock.svg /usr/share/icons/hicolor/scalable/apps/com.splashos.Clock.svg
 install -v -D -m644 data/com.splashos.Clock-face.svg /usr/share/icons/hicolor/scalable/apps/com.splashos.Clock-face.svg
 
+# the live icon and the widget, drawn by SplashShell, and its faces in Settings
+install -v -D -m644 data/live/main.rhai /usr/share/splashos/live/com.splashos.Clock/main.rhai
+install -v -D -m644 data/com.splashos.Clock-face.svg /usr/share/splashos/live/com.splashos.Clock/face.svg
+install -v -D -m644 data/settings/com.splashos.Clock.json /usr/share/splashos/settings/com.splashos.Clock.json
+
 # the service that rings when Clock is not running, for every user
 install -v -D -m644 data/splash-clock-alarms.service /usr/lib/systemd/user/splash-clock-alarms.service
 install -v -d /usr/lib/systemd/user/default.target.wants

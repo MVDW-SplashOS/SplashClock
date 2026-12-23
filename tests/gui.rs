@@ -50,6 +50,9 @@ fn main() {
     strict();
     let home = std::env::temp_dir().join(format!("splash-clock-{}", std::process::id()));
     std::env::set_var("XDG_CACHE_HOME", home.join("cache"));
+    // where the widget's data goes, and its faces come from
+    std::env::set_var("XDG_DATA_HOME", home.join("data"));
+    std::env::set_var("XDG_CONFIG_HOME", home.join("config"));
     adw::init().expect("a display");
     let app = adw::Application::builder().application_id("com.splashos.Clock.Test").flags(gio::ApplicationFlags::NON_UNIQUE).build();
     app.connect_startup(gui::startup);
@@ -68,6 +71,9 @@ fn main() {
     w.worlds.add_zone("America/New_York");
     w.worlds.add_zone("America/New_York");
     assert_eq!(rows(&w.worlds.list).len(), 2);
+    // the widget has them too
+    let widget = || std::fs::read_to_string(home.join("data/splashos/live/com.splashos.Clock/data.json")).unwrap();
+    assert!(widget().contains("Tokyo") && widget().contains("New York") && !widget().contains("Gym"));
     shot(&w.window, "world");
     w.worlds.add();
     settle(400);
@@ -82,6 +88,7 @@ fn main() {
     assert!(next > now && next <= now + 86400 + 3600);
     w.alarms.put(alarm(3, "Work", 7, [true, true, true, true, true, false, false], None));
     assert_eq!(rows(&w.alarms.list).len(), 3);
+    assert!(widget().contains("Work"));
     settle(200);
     shot(&w.window, "alarms");
     w.alarms.edit(Some(Store::load(&file).alarms[2].clone()));

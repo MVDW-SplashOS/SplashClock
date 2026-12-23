@@ -1,0 +1,119 @@
+{
+  "api": 1,
+  "groups": [
+    {
+      "title": "Widget",
+      "description": "The face of the clock on the desktop. Right-click the desktop to add one",
+      "settings": [
+        {
+          "key": "face-small",
+          "type": "choice",
+          "title": "Small Widget",
+          "choices": [
+            {
+              "value": "classic",
+              "title": "Classic"
+            },
+            {
+              "value": "numerals",
+              "title": "Numerals"
+            },
+            {
+              "value": "minimal",
+              "title": "Minimal"
+            },
+            {
+              "value": "digital",
+              "title": "Digital"
+            },
+            {
+              "value": "flip",
+              "title": "Flip Clock"
+            },
+            {
+              "value": "rings",
+              "title": "Rings"
+            },
+            {
+              "value": "words",
+              "title": "In Words"
+            }
+          ],
+          "default": "classic"
+        },
+        {
+          "key": "face-medium",
+          "type": "choice",
+          "title": "Medium Widget",
+          "choices": [
+            {
+              "value": "classic",
+              "title": "Classic"
+            },
+            {
+              "value": "numerals",
+              "title": "Numerals"
+            },
+            {
+              "value": "minimal",
+              "title": "Minimal"
+            },
+            {
+              "value": "digital",
+              "title": "Digital"
+            },
+            {
+              "value": "flip",
+              "title": "Flip Clock"
+            },
+            {
+              "value": "rings",
+              "title": "Rings"
+            },
+            {
+              "value": "words",
+              "title": "In Words"
+            }
+          ],
+          "default": "digital"
+        },
+        {
+          "key": "face-large",
+          "type": "choice",
+          "title": "Large Widget",
+          "choices": [
+            {
+              "value": "classic",
+              "title": "Classic"
+            },
+            {
+              "value": "numerals",
+              "title": "Numerals"
+            },
+            {
+              "value": "minimal",
+              "title": "Minimal"
+            },
+            {
+              "value": "digital",
+              "title": "Digital"
+            },
+            {
+              "value": "flip",
+              "title": "Flip Clock"
+            },
+            {
+              "value": "rings",
+              "title": "Rings"
+            },
+            {
+              "value": "words",
+              "title": "In Words"
+            }
+          ],
+          "default": "numerals"
+        }
+      ]
+    }
+  ]
+}

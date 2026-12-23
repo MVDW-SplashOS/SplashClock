@@ -1,9 +1,10 @@
 //! A service of the user's session (`splash-clock --alarms`, without a
 //! window) that starts Clock when an alarm is due and Clock does not run:
-//! after a restart, or when it was quit.
+//! after a restart, or when it was quit. It also keeps the widget on the
+//! desktop up to date (widget.rs).
 
 use crate::model::{self, Store};
-use crate::APP_ID;
+use crate::{gui, widget, APP_ID};
 use gtk::{gio, gio::prelude::*, glib};
 use std::ffi::OsStr;
 use std::time::Duration;
@@ -23,12 +24,17 @@ pub fn serve() -> glib::ExitCode {
         bus.call_sync(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", Some(&(name,).to_variant()), None, gio::DBusCallFlags::NONE, 5000, gio::Cancellable::NONE)
             .map(|v| v.get::<(bool,)>() == Some((true,)))
     };
+    // a face chosen in Settings is there at once
+    let main = glib::MainLoop::new(None, false);
+    let m = main.clone();
+    let _chosen = widget::watch(move || m.quit());
     loop {
         // the bus is gone: the session is over
         let Ok(running) = has(APP_ID) else { return glib::ExitCode::SUCCESS };
         let now = glib::real_time() / 1_000_000;
         // not Store::load: that moves a broken file, which is Clock's to do
         let store: Store = std::fs::read(model::data_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        widget::update(&store, gui::h24());
         let (due, next) = look(&store, now);
         let mut wait = next.map_or(60_000, |n| n * 1000 - glib::real_time() / 1000);
         if due && !running {
@@ -43,7 +49,13 @@ pub fn serve() -> glib::ExitCode {
         }
         // at most a minute: the clock may jump, the computer may sleep, alarms
         // may be changed
-        std::thread::sleep(Duration::from_millis(wait.clamp(200, 60_000) as u64));
+        let m = main.clone();
+        let timer = glib::timeout_add_local(Duration::from_millis(wait.clamp(200, 60_000) as u64), move || {
+            m.quit();
+            glib::ControlFlow::Continue
+        });
+        main.run();
+        timer.remove();
     }
 }
 

@@ -2,7 +2,7 @@
 
 use crate::model::{self, Store};
 use crate::sound::Bell;
-use crate::{alarms::Alarms, stopwatch::Stopwatch, timers::Timers, ui, world::Worlds, APP_ID};
+use crate::{alarms::Alarms, stopwatch::Stopwatch, timers::Timers, ui, widget, world::Worlds, APP_ID};
 use adw::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
@@ -23,7 +23,9 @@ pub struct Data {
 
 impl Data {
     pub fn open(path: PathBuf) -> Rc<Data> {
-        Rc::new(Data { store: RefCell::new(Store::load(&path)), path, h24: h24() })
+        let data = Data { store: RefCell::new(Store::load(&path)), path, h24: h24() };
+        widget::update(&data.store.borrow(), data.h24);
+        Rc::new(data)
     }
 
     /// Change the store and write it.
@@ -32,12 +34,13 @@ impl Data {
         if let Err(e) = self.store.borrow().save(&self.path) {
             glib::g_warning!("splash-clock", "cannot save {}: {e}", self.path.display());
         }
+        widget::update(&self.store.borrow(), self.h24);
         r
     }
 }
 
 /// The desktop's clock format; 24 hours without its schema.
-fn h24() -> bool {
+pub fn h24() -> bool {
     const ID: &str = "org.gnome.desktop.interface";
     gio::SettingsSchemaSource::default().and_then(|s| s.lookup(ID, true)).filter(|s| s.has_key("clock-format")).is_none_or(|_| gio::Settings::new(ID).string("clock-format") == "24h")
 }
@@ -51,6 +54,8 @@ pub fn startup(app: &adw::Application) {
     ui::about(app, APP_ID, "Clock");
     let a = app.clone();
     ui::action(app, app, "app", "quit", &["<Control>q"], move || a.quit());
+    let a = app.clone();
+    ui::action(app, app, "app", "widget-settings", &[], move || widget::settings(&a));
     app.set_accels_for_action("window.close", &["<Control>w"]);
     app.set_accels_for_action("win.new", &["<Control>n"]);
 }
@@ -115,6 +120,7 @@ impl Window {
             let add = ui::icon_button("list-add-symbolic", "Add");
             add.set_action_name(Some("win.new"));
             let menu = gio::Menu::new();
+            menu.append(Some("_Widget Faces"), Some("app.widget-settings"));
             menu.append(Some("_About Clock"), Some("app.about"));
             menu.append(Some("_Quit"), Some("app.quit"));
             let switcher = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).build();

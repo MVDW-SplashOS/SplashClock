@@ -17,12 +17,25 @@ the background when you close the window, and end when you log out. Nothing
 wakes a sleeping computer; alarms that went by in the meantime are reported
 when Clock opens again.
 
+## Widget
+
+SplashShell draws a clock on the desktop: right-click the desktop, Add Widget.
+It has seven faces (Classic, Numerals, Minimal, Digital, Flip Clock, Rings, In
+Words); each of the three sizes has its own, chosen in Settings › Apps › Clock.
+The medium and large ones also show the next alarm and your cities. The script
+that draws it also draws the live icon.
+
+To add a face: a function, its colours in `look` and a line in `dial` in
+`data/live/main.rhai`, and a choice in `data/settings/com.splashos.Clock.json`.
+
 | File | What |
 |------|------|
 | `src/model.rs` | what is stored, when an alarm rings next, city search |
 | `src/sound.rs` | the alarm sound (synthesized) |
 | `src/{world,alarms,stopwatch,timers}.rs` | the four views |
 | `src/wait.rs` | the alarm service |
+| `src/widget.rs` | what the widget needs to know, written for its script |
+| `data/live/main.rhai` | the script that draws the widget and the icon |
 | `src/gui.rs` | the window and the ringing page |
 
 Data: `~/.local/share/splash-clock/clocks.json`.
@@ -53,6 +66,7 @@ splash_clock:
 
 ```sh
 cargo test --lib
+tests/widget.sh <dir>     # a picture of every face in every size; needs splash-shell
 env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -a cargo test --test gui
 ```
 

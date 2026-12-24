@@ -51,7 +51,7 @@ pub fn now() -> glib::DateTime {
 
 pub fn startup(app: &adw::Application) {
     ui::style(include_str!("style.css"));
-    ui::about(app, APP_ID, "Clock");
+    ui::about!(app, APP_ID, "Clock");
     let a = app.clone();
     ui::action(app, app, "app", "quit", &["<Control>q"], move || a.quit());
     let a = app.clone();

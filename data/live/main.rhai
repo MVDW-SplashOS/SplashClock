@@ -293,9 +293,9 @@ fn widget(c, ctx) {
 fn icon(c, ctx) {
     let t = time(ctx);
     c.color("#16233f");
-    hand(c, 64, 64, t.hour, 19, 0, 6);
-    hand(c, 64, 64, t.minute, 29, 0, 4.5);
+    hand(c, 64, 64, t.hour, 24, 0, 7);
+    hand(c, 64, 64, t.minute, 34, 0, 5.5);
     c.color("#ff5d4f");
-    hand(c, 64, 64, t.second, 31, 7, 1.8);
-    c.fill_circle(64, 64, 3.4);
+    hand(c, 64, 64, t.second, 37, 10, 2.2);
+    c.fill_circle(64, 64, 4.2);
 }

@@ -148,8 +148,10 @@ pub fn city_name(zone: &str) -> String {
 
 /// Cities whose name or country has a word starting with every word typed.
 pub fn search<'a>(cities: &'a [City], text: &str) -> Vec<&'a City> {
-    let words: Vec<String> = text.to_lowercase().split_whitespace().map(Into::into).collect();
-    let hit = |hay: &str, w: &str| hay.to_lowercase().split([' ', '-', '(']).any(|h| h.starts_with(w));
+    // both sides cut at the same places: Port-au-Prince
+    const BETWEEN: [char; 4] = [' ', '-', '(', ')'];
+    let words: Vec<String> = text.to_lowercase().split(|c: char| c.is_whitespace() || BETWEEN.contains(&c)).filter(|w| !w.is_empty()).map(Into::into).collect();
+    let hit = |hay: &str, w: &str| hay.to_lowercase().split(BETWEEN).any(|h| h.starts_with(w));
     let mut found: Vec<&City> = cities.iter().filter(|c| words.iter().all(|w| hit(&c.name, w) || hit(&c.country, w))).collect();
     // cities before countries
     found.sort_by_key(|c| !words.iter().all(|w| hit(&c.name, w)));
@@ -246,6 +248,9 @@ mod tests {
         assert_eq!(search(&all, "new y")[0].zone, "America/New_York");
         assert_eq!(search(&all, "amster")[0].zone, "Europe/Amsterdam");
         assert!(search(&all, "japan").iter().any(|c| c.name == "Tokyo"));
+        // as the list itself writes them
+        assert_eq!(search(&all, "Port-au-Prince")[0].zone, "America/Port-au-Prince");
+        assert!(search(&all, "guinea-bissau").iter().any(|c| c.name == "Bissau"));
         assert!(search(&all, "qqqq").is_empty());
     }
 

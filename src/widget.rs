@@ -1,7 +1,7 @@
 //! The clock on the desktop. SplashShell draws it with data/live/main.rhai,
 //! also when Clock does not run; that script cannot read files, so what it
-//! needs to know is written for it here: the faces chosen in Settings, the
-//! cities with the coming changes of their clocks, and the alarms.
+//! needs to know is written for it here: the faces and the second hand chosen
+//! in Settings, the cities with the coming changes of their clocks, and the alarms.
 
 use crate::model::{self, Store};
 use crate::APP_ID;
@@ -25,7 +25,8 @@ fn chosen_file() -> PathBuf {
 /// Write what the widget shows, if that changed.
 pub fn update(store: &Store, h24: bool) {
     let path = data_file();
-    let text = data(store, h24, &faces(&chosen_file()), glib::real_time() / 1_000_000).to_string();
+    let chosen = chosen(&chosen_file());
+    let text = data(store, h24, &faces(&chosen), smooth(&chosen), glib::real_time() / 1_000_000).to_string();
     if std::fs::read_to_string(&path).is_ok_and(|old| old == text) {
         return;
     }
@@ -57,9 +58,18 @@ pub fn settings(app: &adw::Application) {
     });
 }
 
+/// What the user chose in Settings; null without (usable) choices.
+fn chosen(path: &Path) -> Value {
+    std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+/// Does the second hand glide? It ticks unless that was chosen.
+fn smooth(chosen: &Value) -> bool {
+    chosen["second-hand"] == "smooth"
+}
+
 /// The face of each size: the user's choice, else the declared one.
-fn faces(chosen: &Path) -> Map<String, Value> {
-    let chosen: Value = std::fs::read(chosen).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+fn faces(chosen: &Value) -> Map<String, Value> {
     let declared: Value = serde_json::from_str(DECLARED).expect("our own settings");
     let settings = declared["groups"].as_array().into_iter().flatten().flat_map(|g| g["settings"].as_array().into_iter().flatten());
     settings
@@ -71,7 +81,7 @@ fn faces(chosen: &Path) -> Map<String, Value> {
         .collect()
 }
 
-fn data(store: &Store, h24: bool, faces: &Map<String, Value>, now: i64) -> Value {
+fn data(store: &Store, h24: bool, faces: &Map<String, Value>, smooth: bool, now: i64) -> Value {
     let short = |s: &str| s.chars().take(NAME).collect::<String>();
     let worlds: Vec<Value> = store
         .worlds
@@ -90,7 +100,7 @@ fn data(store: &Store, h24: bool, faces: &Map<String, Value>, now: i64) -> Value
             json!({ "at": at, "time": time, "name": if a.name.is_empty() { "Alarm".into() } else { short(&a.name) } })
         })
         .collect();
-    json!({ "h24": h24, "faces": faces, "worlds": worlds, "alarms": alarms })
+    json!({ "h24": h24, "faces": faces, "smooth": smooth, "worlds": worlds, "alarms": alarms })
 }
 
 /// Seconds from UTC, and from when: now, and after each change of the clocks
@@ -143,7 +153,7 @@ mod tests {
             alarms: vec![alarm(1, "", Some(NOW + 900)), alarm(2, "Off", None), alarm(3, &"x".repeat(500), Some(NOW + 60)), alarm(4, "Past", Some(NOW - 60))],
             timer: 0,
         };
-        let d = data(&store, true, &faces(Path::new("/nowhere")), NOW);
+        let d = data(&store, true, &faces(&chosen(Path::new("/nowhere"))), false, NOW);
         assert_eq!(d["worlds"].as_array().unwrap().len(), 1);
         assert_eq!(d["worlds"][0]["name"], "New York");
         let names: Vec<&str> = d["alarms"].as_array().unwrap().iter().map(|a| a["name"].as_str().unwrap()).collect();
@@ -151,13 +161,15 @@ mod tests {
     }
 
     #[test]
-    fn chosen_faces() {
+    fn chosen_faces_and_second_hand() {
         let file = std::env::temp_dir().join(format!("splash-clock-faces-{}.json", std::process::id()));
-        std::fs::write(&file, r#"{"face-small": "flip", "face-medium": "nope", "face-large": 3}"#).unwrap();
-        let f = Value::from(faces(&file));
+        std::fs::write(&file, r#"{"face-small": "flip", "face-medium": "nope", "face-large": 3, "second-hand": "smooth"}"#).unwrap();
+        let f = Value::from(faces(&chosen(&file)));
         assert_eq!(f, json!({ "small": "flip", "medium": "digital", "large": "numerals" }));
+        assert!(smooth(&chosen(&file)));
         std::fs::write(&file, "{ nope").unwrap();
-        assert_eq!(faces(&file)["small"], "classic");
+        assert_eq!(faces(&chosen(&file))["small"], "classic");
+        assert!(!smooth(&chosen(&file)));
         std::fs::remove_file(file).unwrap();
     }
 
@@ -167,6 +179,10 @@ mod tests {
         let script = include_str!("../data/live/main.rhai");
         let declared: Value = serde_json::from_str(DECLARED).unwrap();
         for s in declared["groups"][0]["settings"].as_array().unwrap() {
+            if s["key"] == "second-hand" {
+                assert_eq!((&s["default"], &s["choices"][1]["value"]), (&json!("tick"), &json!("smooth")));
+                continue;
+            }
             for c in s["choices"].as_array().unwrap() {
                 let face = c["value"].as_str().unwrap();
                 assert!(face == "classic" || script.contains(&format!("\"{face}\" => {face}(c, t, look)")), "{face}");

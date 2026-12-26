@@ -10,10 +10,21 @@ const WIDGET_SIZES = ["small", "medium", "large"];
 
 // ---- the time ------------------------------------------------------------
 
-// The hands tick, so whole seconds.
+// Does the second hand glide, or tick? Chosen in Settings, for the widget only.
+fn smooth(ctx) { ctx.size != "" && ctx.data != () && ctx.data.smooth == true }
+
+// Frames a second: many only for a face on which something glides. At 20 a hand
+// moves half a pixel at a time; more is not seen, and costs a computer without
+// a graphics card a lot.
+fn fps(ctx) {
+    if !smooth(ctx) { return 1; }
+    switch face(ctx) { "flip" | "words" => 1, "digital" => 10, _ => 20 }
+}
+
 fn time(ctx) {
     let now = ctx.now;
-    let s = now.second.floor().to_int();
+    // a hand that ticks: whole seconds
+    let s = if smooth(ctx) { now.second } else { now.second.floor() };
     let h24 = ctx.data == () || ctx.data.h24 != false;
     #{ h: now.hour, m: now.minute, s: s, h24: h24,
        // the larger ones have the date next to the face
@@ -103,7 +114,7 @@ fn digital(c, t, look) {
     c.color(look.fg, 0.25);
     c.fill_rect(24, 99, 112, 5, 2.5);
     c.color(look.accent);
-    c.fill_rect(24, 99, 5 + 107 * t.s / 59.0, 5, 2.5);
+    c.fill_rect(24, 99, 5 + 107 * min(t.s / 59.0, 1.0), 5, 2.5);
     c.color(look.fg, 0.8);
     let below = if t.h24 { t.date } else { `${half(t.h)}  ${t.date}` };
     c.text(below, 80, 122, 13);
@@ -238,13 +249,16 @@ fn entry(c, e, x, y, width, t, look) {
     c.label(name + e.note, x + time, y, width - time, 14);
 }
 
+fn face(ctx) {
+    let face = if ctx.data != () && ctx.data.faces != () { ctx.data.faces[ctx.size] } else { () };
+    if face != () { return face; }
+    // as the defaults in Settings
+    switch ctx.size { "medium" => "digital", "large" => "numerals", _ => "classic" }
+}
+
 fn widget(c, ctx) {
     let t = time(ctx);
-    let face = if ctx.data != () && ctx.data.faces != () { ctx.data.faces[ctx.size] } else { () };
-    if face == () {
-        // as the defaults in Settings
-        face = switch ctx.size { "medium" => "digital", "large" => "numerals", _ => "classic" };
-    }
+    let face = face(ctx);
     let look = look(face);
     c.gradient(0, 0, 0, ctx.height, look.from, look.to);
     c.fill_rect(0, 0, ctx.width, ctx.height, 0);

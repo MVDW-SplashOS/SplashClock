@@ -12,6 +12,15 @@ cp "$data/live/main.rhai" "$tmp/"
 cp "$data/com.splashos.Clock-face.svg" "$tmp/face.svg"
 "$shell" --preview "$tmp/main.rhai" "$out/icon.png"
 at=$(($(date +%s) + 3600))
+# how often each is drawn: often only when the second hand glides, and the face has one
+for face in classic numerals minimal rings digital flip words; do
+    for smooth in false true; do
+        echo "{ \"faces\": { \"small\": \"$face\" }, \"smooth\": $smooth }" > "$tmp/data.json"
+        fps=$("$shell" --preview "$tmp/main.rhai" "$out/small-$face-smooth-$smooth.png" --widget small --data "$tmp/data.json" 2>&1)
+        case $smooth-$face in true-digital) want=10 ;; false-* | *-flip | *-words) want=1 ;; *) want=20 ;; esac
+        [ "$fps" = "fps $want" ] || { echo "$face, smooth $smooth: $fps, not $want"; exit 1; }
+    done
+done
 for size in small medium large; do
     # before Clock ever ran
     "$shell" --preview "$tmp/main.rhai" "$out/$size-nothing.png" --widget $size

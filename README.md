@@ -22,6 +22,7 @@ when Clock opens again.
 SplashShell draws a clock on the desktop: right-click the desktop, Add Widget.
 It has seven faces (Classic, Numerals, Minimal, Digital, Flip Clock, Rings, In
 Words); each of the three sizes has its own, chosen in Settings › Apps › Clock.
+There you also choose whether the second hand ticks or moves smoothly.
 The medium and large ones also show the next alarm and your cities. The script
 that draws it also draws the live icon.
 

@@ -120,7 +120,7 @@ impl Window {
             let add = ui::icon_button("list-add-symbolic", "Add");
             add.set_action_name(Some("win.new"));
             let menu = gio::Menu::new();
-            menu.append(Some("_Widget Faces"), Some("app.widget-settings"));
+            menu.append(Some("_Widget Settings"), Some("app.widget-settings"));
             menu.append(Some("_About Clock"), Some("app.about"));
             menu.append(Some("_Quit"), Some("app.quit"));
             let switcher = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).build();

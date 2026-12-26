@@ -3,7 +3,7 @@
   "groups": [
     {
       "title": "Widget",
-      "description": "The face of the clock on the desktop. Right-click the desktop to add one",
+      "description": "The clock on the desktop. Right-click the desktop to add one",
       "settings": [
         {
           "key": "face-small",
@@ -112,6 +112,23 @@
             }
           ],
           "default": "numerals"
+        },
+        {
+          "key": "second-hand",
+          "type": "choice",
+          "title": "Second Hand",
+          "subtitle": "On the faces that show the seconds",
+          "choices": [
+            {
+              "value": "tick",
+              "title": "Ticking"
+            },
+            {
+              "value": "smooth",
+              "title": "Smooth"
+            }
+          ],
+          "default": "tick"
         }
       ]
     }
